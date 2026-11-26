@@ -1,0 +1,457 @@
+{
+  "app": {
+    "title": "The Forgotten Parcel",
+    "subtitle": "14 El-Hoda Square — After the Rain",
+    "loadingShaders": "Preparing scene...",
+    "enterSquare": "Enter the Square",
+    "resume": "Resume",
+    "pausedTitle": "Paused",
+    "pausedHint": "Click to return to the square",
+    "replay": "Play Again",
+    "close": "Close",
+    "back": "Back",
+    "languageToggle": "العربية"
+  },
+  "acts": {
+    "BOOT": "Initializing",
+    "TITLE": "Title",
+    "ACT_1": "Act I — Late Shift",
+    "ACT_2": "Act II — Door Ajar",
+    "ACT_3": "Act III — The Inner Room",
+    "TWIST": "The Opened Parcel",
+    "EPILOGUE": "By the Window"
+  },
+  "nodes": {
+    "N1": "The Square & Dry Fountain",
+    "N2": "Sidewalk Café (Closed)",
+    "N3": "Building 14 Entrance & Stairs",
+    "N4": "Apt 3 — Living Room",
+    "N5": "The Inner Room"
+  },
+  "zones": {
+    "exterior": "El-Hoda Square",
+    "hallway": "Building 14 Hallway",
+    "apartment": "Apt 3 — Living Room",
+    "study": "Apt 3 — Inner Room"
+  },
+  "hud": {
+    "flashlightOn": "Flashlight: ON",
+    "flashlightOff": "Flashlight: OFF",
+    "inspectParcel": "Inspect Parcel",
+    "deductionBoard": "Deduction Board",
+    "radio": "Radio",
+    "pause": "Menu",
+    "cluesCount": "Clues",
+    "dragLookHint": "Click & drag to look around",
+    "controlsBrief": "WASD Move · E Interact · I Parcel · Tab Deductions · F Flashlight · R Radio",
+    "actions": {
+      "inspect": "Inspect",
+      "read": "Read",
+      "tune": "Tune Radio",
+      "unlock": "Enter Code",
+      "openDoor": "Open",
+      "openParcel": "Open Parcel on Desk",
+      "lookWindow": "Stand by the Window"
+    },
+    "interactables": {
+      "parcel": "The Forgotten Parcel",
+      "bike_slip": "Shift Slip & Parcel",
+      "cafe_note": "Café Window Note & Receipt",
+      "gate_note": "Saber's Note & Apt 3 Mailbox",
+      "apartment_notebook": "Pocket Notebook on Table",
+      "tea_cup": "Glass of Cold Tea",
+      "moving_boxes": "Packed Moving Boxes",
+      "radio": "Old Wooden Radio",
+      "study_keypad": "Inner Room Keypad",
+      "karim_box": "\"Karim's Stuff\" Box",
+      "eviction_notice": "Apartment Handover Receipt",
+      "desk_parcel": "Parcel on the Desk",
+      "study_window": "Window Overlooking the Square",
+      "building_door": "Building 14 Gate",
+      "apartment_door": "Apt 3 Ajar Door"
+    }
+  },
+  "categories": {
+    "time": "Time & Date",
+    "place": "Place & Address",
+    "code": "Frequency & Code",
+    "identity": "Identity & Relation"
+  },
+  "clues": {
+    "C1": {
+      "title": "The Forgotten Parcel & Shift Slip",
+      "surfaceSummary": "A parcel left on the depot's back shelf since 2019. The rain-smudged label reads 14 El-Hoda Sq., Apt 3.",
+      "shiftSlip": "Parcel's been sitting on the back shelf since 2019 — it's on your route near El-Hoda Sq. Deliver it or log it as return before morning inventory.\n— Mosaad",
+      "labelSurface": "14 El-Hoda Sq. — 2nd Floor — Apt 3\nTracking: EG-419-08\nDate: 14/11/2019\n(Rest of the label is water-damaged under peeling tape)",
+      "reframeSummary": "The visible address was the SENDER field. It is a returned parcel originally addressed to you.",
+      "labelReframe": "SENDER: Mahmoud Salem — 14 El-Hoda Sq., Apt 3\n[Faded red stamp]: RETURN TO SENDER — Old address closed\nRECIPIENT: K. M. Salem — 19 El-Mahatta St.",
+      "hotspots": {
+        "twineLabel": "Parcel Twine",
+        "twineDetail": "Carefully wrapped and double-knotted. The kraft paper has yellowed from years on the shelf.",
+        "addressLabel": "Visible Address",
+        "addressDetail": "14 El-Hoda Sq. — 2nd Floor — Apt 3. Tracking code EG-419-08.",
+        "tapeLabel": "Peeling Wet Tape",
+        "tapeDetail": "Swollen clear packing tape covering the corner of the label — you can peel it back.",
+        "stampLabel": "Hidden Return Stamp",
+        "stampDetail": "Under the tape: 14 El-Hoda Sq. is the SENDER line. Red stamp reads: \"RETURN TO SENDER — Old address closed — Recipient: K. M. Salem\"."
+      }
+    },
+    "C2": {
+      "title": "Sidewalk Café Note & Table Receipt",
+      "surfaceSummary": "A weathered note on the glass mentions Mr. Mahmoud and tea; a table receipt notes radio frequency 94.7.",
+      "glassNote": "If Mr. Mahmoud comes down after 9, the plain tea is in the fridge — away for two days.\n\n[Added later in blue ballpoint]:\nAnyone asking about Apt 3, talk to Saber the doorman.",
+      "tableReceipt": "Sidewalk Café — Table 2\n1 Plain tea (Mr. Mahmoud) ..... 5 EGP\nNote: Tuned the radio to 94.7 for him for the late broadcast.",
+      "reframeSummary": "The note is frayed by rain; the café owner added Saber's line after hearing Mr. Mahmoud had passed.",
+      "reframeNote": "The paper is old and water-worn. The owner wrote it before learning Mr. Mahmoud was gone, then scribbled the doorman's name underneath later."
+    },
+    "C3": {
+      "title": "Saber's Gate Note & Return Notice",
+      "surfaceSummary": "Saber the doorman is clearing out Apt 3 today. Inside the mailbox is a return notice for tracking #EG-419-08.",
+      "saberNote": "Clearing out Apt 3 today — went up to pack the books and turn off the radio, headed down for a box from storage. Back in a minute.\n— Saber",
+      "postalNotice": "Return-to-Sender Notice — Ref. EG-419-08\nReason: Recipient no longer at address\n\n[Shaky handwriting in the margin]:\nWhy did it come back? That was the last address he wrote from before 14/11.",
+      "reframeSummary": "Saber left the door ajar, not Mr. Mahmoud — and tracking #EG-419-08 matches the parcel in your hands.",
+      "reframeNote": "It was Saber stepping out for boxes, not the tenant. Tracking number EG-419-08 confirms the parcel bounced back from your old apartment."
+    },
+    "C4": {
+      "title": "Pocket Notebook in Apt 3",
+      "surfaceSummary": "An entry dated 14/11 mentions picking up a repaired watch from Fawzy (85 EGP) and mailing it.",
+      "notebook": "Thu 14/11\nWatch is done at Fawzy's (85 EGP) — mailed it today because if I call he won't pick up.\nIf it comes back, I'll leave it in his room as it is.",
+      "reframeSummary": "He didn't stop reaching out — he mailed the watch quietly on 14/11 so he wouldn't force a phone call.",
+      "reframeNote": "Two plain lines upend seven years of assumptions, and reveal the 14/11 date used on the inner room lock."
+    },
+    "C5": {
+      "title": "Old Wooden Radio",
+      "surfaceSummary": "94.7 MHz plays a weather loop with phone DTMF tones (1-4-1-1). 103.3 MHz (marked in pencil) holds an old tape.",
+      "radio947": "[94.7 MHz — Late-night weather loop]\n\"Light rain has cleared over downtown… The time is eleven thirty-five.\"\n[Underneath the broadcast, four clear phone tones repeat: 1 — 4 — 1 — 1]",
+      "radio1033": "[103.3 MHz — Pencil mark on the dial]\n\"If you ever drop by, the code is still the same… the date you left the key.\"",
+      "reframeSummary": "The radio never left the late-night dial, and the message on 103.3 confirms he never changed the room code.",
+      "reframeNote": "He left the old answering tape untouched on 103.3, keeping the exact same code since 14/11."
+    },
+    "C6": {
+      "title": "The Inner Room & \"Karim's Stuff\" Box",
+      "surfaceSummary": "The 4-digit lock opens with 1411. Inside sits an almost empty room with a single box labeled \"Karim's stuff\".",
+      "doorSurface": "A 4-digit mechanical keypad lock (0–9). Locked from the outside.",
+      "karimBoxNote": "The room is almost empty — just a desk facing the window, and one neatly taped box marked in black felt-tip:\n\"Karim's stuff\"",
+      "reframeSummary": "He kept paying rent on a two-bedroom apartment alone so your room would stay waiting.",
+      "reframeNote": "This wasn't his bedroom or a storeroom — it was your room, kept untouched all these years."
+    },
+    "C7": {
+      "title": "Handover Receipt & The Opened Parcel",
+      "surfaceSummary": "Apt 3 (Estate of M. Salem) is handed over tomorrow at 9:00 AM. Inside the parcel: your repaired watch and a two-line note.",
+      "evictionNotice": "Apartment Handover Receipt\nProperty: 14 El-Hoda Sq. — Apt 3 (Estate of M. Salem)\nFinal handover: Tomorrow, 9:00 AM\nRent status: Paid in full through end of month.",
+      "watchReceipt": "Fawzy Watch Repair — Bab El-Louq\nWork: Movement gear repair & crystal replacement\nAmount: 85 EGP — PAID\nDate: 14/11/2019",
+      "reframeSummary": "You arrived seven years late — one night before the final handover.",
+      "finalLetter": "Got it fixed at Fawzy's, keeps time again.\nIf you still don't want to talk, just keep it — send a blank text so I know it reached you."
+    }
+  },
+  "extras": {
+    "tea_cup": {
+      "title": "Glass of Cold Tea",
+      "body": "A glass of plain tea in the center of the table. Completely cold — poured hours ago and left half-full."
+    },
+    "moving_boxes": {
+      "title": "Packed Moving Boxes",
+      "body": "Cardboard boxes stacked by the wall, labeled in thick marker: \"Books\", \"Clothes\", \"Kitchen\". The packing tape is fresh."
+    },
+    "eviction_notice": {
+      "title": "Apartment Handover Receipt",
+      "body": "Final handover of Apt 3 (Estate of M. Salem) — tomorrow at 9:00 AM. Rent paid through end of month."
+    },
+    "karim_box": {
+      "title": "\"Karim's Stuff\" Box",
+      "body": "The only box in the room, taped shut neatly with one line in black marker: \"Karim's stuff\"."
+    }
+  },
+  "codePaths": {
+    "dates": {
+      "title": "Matching Dates (C1 + C3 + C4)",
+      "explanation": "The parcel date and the 14/11 mentions in the postal notice and notebook point to 1411."
+    },
+    "dtmf": {
+      "title": "94.7 MHz Phone Tones (C5)",
+      "explanation": "Underneath the weather broadcast on 94.7 MHz, four DTMF tones spell out 1-4-1-1."
+    },
+    "tape": {
+      "title": "103.3 MHz Tape + Notebook (C4 + C5)",
+      "explanation": "The tape on 103.3 refers to the date the key was left — confirmed as 14/11 in the notebook."
+    }
+  },
+  "cards": {
+    "card_id_unknown_customer": {
+      "label": "A stranger / customer",
+      "detail": "Just another tenant on El-Hoda Square with an old parcel."
+    },
+    "card_id_supervisor": {
+      "label": "Mosaad (Shift Supervisor)",
+      "detail": "Depot supervisor who handed me the parcel before inventory."
+    },
+    "card_id_mahmoud": {
+      "label": "Mr. Mahmoud Salem",
+      "detail": "Named on the café note and the Apt 3 notices."
+    },
+    "card_id_saber": {
+      "label": "Saber the Doorman",
+      "detail": "Building 14 caretaker — stepped downstairs for a box."
+    },
+    "card_id_cafe_owner": {
+      "label": "Sidewalk Café Owner",
+      "detail": "Left the tea note on the shop window before travelling."
+    },
+    "card_id_karim": {
+      "label": "Karim (You — K. M. Salem)",
+      "detail": "The recipient printed under the wet tape and on the box inside."
+    },
+    "card_id_father": {
+      "label": "Your Father (Mahmoud Salem)",
+      "detail": "Moved to 14 El-Hoda Sq. after the estrangement and kept your room intact."
+    },
+    "card_time_stepped_out": {
+      "label": "Stepped out for a minute",
+      "detail": "Initial assumption from the warm light and ajar door."
+    },
+    "card_time_2019": {
+      "label": "Year 2019",
+      "detail": "When the parcel was shelved in the back of the depot."
+    },
+    "card_time_two_days": {
+      "label": "Away for two days",
+      "detail": "Written on the weathered café window note."
+    },
+    "card_time_9pm": {
+      "label": "After 9:00 PM",
+      "detail": "When Mr. Mahmoud used to come down for tea."
+    },
+    "card_time_clearing_today": {
+      "label": "Clearing out Apt 3 today",
+      "detail": "Confirmed by Saber's gate note and the freshly taped boxes."
+    },
+    "card_time_nov14": {
+      "label": "November 14 (14/11)",
+      "detail": "The date the parcel was mailed and the key was left."
+    },
+    "card_time_1135": {
+      "label": "11:35 PM",
+      "detail": "Timestamp of the weather loop on 94.7 MHz."
+    },
+    "card_place_recipient": {
+      "label": "Delivery recipient's address",
+      "detail": "Surface reading of the water-damaged shipping label."
+    },
+    "card_place_warehouse": {
+      "label": "Courier depot address",
+      "detail": "Where unclaimed returns wait for inventory."
+    },
+    "card_place_sender_return": {
+      "label": "Sender's address (Return to Sender)",
+      "detail": "14 El-Hoda Sq. is printed in the SENDER corner under the wet tape."
+    },
+    "card_code_0419": {
+      "label": "0419",
+      "detail": "Digits from tracking number EG-419-08."
+    },
+    "card_code_0947": {
+      "label": "0947",
+      "detail": "Late-night radio frequency 94.7 MHz."
+    },
+    "card_code_1033": {
+      "label": "1033",
+      "detail": "Pencil-marked frequency 103.3 MHz."
+    },
+    "card_code_1411": {
+      "label": "1411",
+      "detail": "Date 14/11 and the four DTMF tones on 94.7 MHz."
+    }
+  },
+  "deductions": {
+    "title": "Deduction Board",
+    "subtitle": "Fill all slots in a question before verifying — links are checked as a group.",
+    "verifyButton": "Verify Deduction",
+    "solvedBadge": "Resolved",
+    "lockedBadge": "Open",
+    "incompleteHint": "Fill every slot in this question before verifying.",
+    "selectCardPrompt": "Choose a matching card",
+    "clearSlot": "Clear",
+    "cluesTab": "Clue Log",
+    "boardTab": "Deductions",
+    "reframedBadge": "Reframed",
+    "surfaceBadge": "Initial Note",
+    "D1": {
+      "question": "Whose apartment is this, and why is the door ajar?",
+      "context": "The second-floor light is warm and the door is cracked open, yet the flat feels still.",
+      "slots": {
+        "owner": "Apartment Resident",
+        "whoLeft": "Who Stepped Out",
+        "whyBoxes": "Reason for Boxes & Lights"
+      },
+      "solvedNote": "The flat belonged to Mr. Mahmoud Salem; Saber the doorman left the door ajar while clearing it out today.",
+      "hints": {
+        "default": "Those pieces don't line up yet — compare the note on the building gate with the weathered note at the café.",
+        "mahmoudSteppedOut": "That timing conflicts with Saber's note. Re-read the notice on Building 14's gate and the café window.",
+        "cafeNoteOld": "The café note is rain-worn and old — check the blue ink line added at the bottom and Saber's gate note.",
+        "checkSaberNote": "The packed moving boxes and gate notice point elsewhere — check what Saber wrote."
+      }
+    },
+    "D2": {
+      "question": "How do you open the inner room?",
+      "context": "The locked inner door takes a 4-digit code. You can piece it together from dates or the radio.",
+      "slots": {
+        "basis": "Reference / Date",
+        "code": "4-Digit Lock Code"
+      },
+      "solvedNote": "The code is 1411 — November 14, also echoed in the DTMF tones on 94.7 MHz.",
+      "hints": {
+        "default": "The date and code don't match yet — check the pocket notebook or tune the radio to 94.7 and 103.3.",
+        "freqNotCode": "That's the radio frequency itself, not the code hidden inside the broadcast.",
+        "trackingNotCode": "Those digits belong to the parcel's tracking number — look for the date repeated in the notebook and radio.",
+        "weatherNotKeyDate": "11:35 is only the weather broadcast time; the 103.3 tape refers to the date the key was left."
+      }
+    },
+    "D3": {
+      "question": "Why did this parcel end up in your hands tonight?",
+      "context": "Put together the peeled label, the postal return notice, and what you found inside the inner room.",
+      "slots": {
+        "labelRole": "Role of 14 El-Hoda Sq. on Label",
+        "recipient": "Actual Recipient",
+        "relation": "Resident's Relation to You"
+      },
+      "solvedNote": "The parcel wasn't meant to be delivered to Mr. Mahmoud — it was a return-to-sender package your father mailed to you seven years ago. You can open it on the desk now.",
+      "hints": {
+        "default": "Something is still off — inspect the parcel closely (I), peel back the wet tape, and check the inner room.",
+        "peelParcelTape": "Look closer at the parcel itself: press (I), rotate it, and peel back the wet clear tape.",
+        "checkReturnStamp": "Check the faded red return stamp under the tape and postal notice #EG-419-08.",
+        "checkInnerRoom": "Unlock the inner room first and inspect the lone box and handover receipt on the desk."
+      }
+    }
+  },
+  "inspection": {
+    "parcelTitle": "Inspecting the Forgotten Parcel",
+    "dragToRotate": "Drag to rotate parcel",
+    "peelTapeBtn": "Peel Back Wet Tape",
+    "tapePeeledBadge": "Tape peeled — Return stamp revealed",
+    "shiftSlipTab": "Shift Slip",
+    "labelTab": "Parcel Label",
+    "openParcelBtn": "Open Parcel on Desk",
+    "watchLabel": "Repaired Wristwatch",
+    "watchReceiptLabel": "Watchmaker's Receipt",
+    "letterLabel": "Torn Note",
+    "continueToWindow": "Step to the Window"
+  },
+  "radio": {
+    "title": "Old Wooden Radio",
+    "frequencyUnit": "MHz",
+    "signalStrength": "Signal",
+    "staticNoise": "Soft static...",
+    "tunedStations": "Tuned Frequencies",
+    "hint": "Turn the dial slowly between 88.0 and 108.0 — there's a pencil mark at 103.3, and the café receipt noted 94.7."
+  },
+  "keypad": {
+    "title": "Inner Room Lock",
+    "prompt": "Enter 4-digit code",
+    "clear": "Clear",
+    "submit": "Unlock",
+    "wrongCode": "The latch doesn't budge — wrong code.",
+    "unlocked": "The latch clicks open."
+  },
+  "settings": {
+    "title": "Settings",
+    "fov": "Field of View (FOV)",
+    "sensitivity": "Mouse Sensitivity",
+    "headBob": "Walking Head-Bob",
+    "masterVolume": "Master Volume",
+    "language": "Language",
+    "quality": "Graphics Quality",
+    "qualityHigh": "High",
+    "qualityMedium": "Medium",
+    "qualityLow": "Low"
+  },
+  "epilogue": {
+    "windowSubtitle": "The square below is quiet under the sodium lamps. Your delivery bike is still parked by the dry fountain.",
+    "silencePrompt": "...",
+    "choiceTakeWatch": "Put the watch in your pocket and switch off the apartment light",
+    "choiceLeaveWatch": "Leave the watch on the desk and close the door behind you",
+    "endTakeWatch": "You switched off the living room light and walked quietly down the wooden stairs.\nIn your pocket, the watch keeps steady time.",
+    "endLeaveWatch": "You left the watch beside the note on the desk and pulled Apt 3's door softly shut.\nTomorrow at nine, the keys will be handed over.",
+    "creditsLine": "The Forgotten Parcel — Fin"
+  },
+  "toasts": {
+    "newClue": "New clue logged",
+    "tapePeeled": "Return stamp revealed beneath the tape",
+    "stationLocked": "Clear signal locked",
+    "doorUnlocked": "Inner room unlocked",
+    "deductionSolved": "Deduction resolved",
+    "solveD3First": "Something about this parcel still doesn't fit — open the Deduction Board (Tab) and resolve the final question first."
+  },
+  "coop": {
+    "playSolo": "Play Solo",
+    "playCoop": "Co-op (1–4)",
+    "title": "Co-op Session",
+    "subtitle": "Explore the square and apartment together — up to 4 players",
+    "playerNameLabel": "Your Name",
+    "playerNamePlaceholder": "Karim",
+    "createRoom": "Create Room",
+    "joinRoom": "Join Room",
+    "roomCodeLabel": "Room Code",
+    "roomCodePlaceholder": "e.g. HODA-4821",
+    "copyInvite": "Copy Invite Link",
+    "copied": "Copied",
+    "leaveRoom": "Leave Room",
+    "startWithTeam": "Enter the Square",
+    "playersHeading": "Players",
+    "playersCount": "Players ({count}/4)",
+    "hostBadge": "Host",
+    "youBadge": "You",
+    "status": {
+      "idle": "Offline",
+      "creating": "Creating room...",
+      "joining": "Joining room...",
+      "connected": "Connected",
+      "reconnecting": "Reconnecting...",
+      "localBridge": "Local Bridge (Same Browser)",
+      "peerjs": "Direct P2P",
+      "hybrid": "P2P + Local Bridge",
+      "roomFull": "Room is full (max 4 players).",
+      "hostLeft": "The host closed the room.",
+      "error": "Could not connect to the room. Check the code and try again."
+    },
+    "voice": {
+      "enable": "Enable Mic",
+      "mute": "Mute Mic",
+      "unmute": "Unmute Mic",
+      "muted": "Mic Muted",
+      "active": "Voice Active",
+      "unavailable": "Mic Unavailable"
+    },
+    "signals": {
+      "come_here": "Come here",
+      "found_something": "Found something",
+      "check_board": "Check the board",
+      "listen_radio": "Listen to the radio"
+    },
+    "chat": {
+      "placeholder": "Type a short message...",
+      "send": "Send",
+      "hint": "T Chat · 1–4 Quick Signals",
+      "empty": "No messages yet."
+    },
+    "toasts": {
+      "actorPrefix": "{name}:",
+      "joined": "joined the square",
+      "left": "left the room",
+      "openedGate": "opened Building 14's gate",
+      "enteredApartment": "entered Apt 3",
+      "openedParcel": "opened the parcel on the desk",
+      "enteredEpilogue": "stepped to the window"
+    }
+  },
+  "qa": {
+    "panelTitle": "Visual QA Mode",
+    "prepareClimax": "Prepare Climax State (C1–C7 + D1–D3)",
+    "viewpoints": {
+      "plaza_scooter": "Plaza & Scooter",
+      "cafe_facade": "Café Facade",
+      "building14_window": "Building 14 & Window",
+      "apartment_radio": "Apt 3 & Radio",
+      "study_desk": "Study Desk"
+    }
+  }
+}

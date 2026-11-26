@@ -1,0 +1,245 @@
+{
+  "roomCode": "1411",
+  "clues": [
+    {
+      "id": "C1",
+      "node": "N1",
+      "zone": "exterior",
+      "category": "place",
+      "titleKey": "clues.C1.title",
+      "locationKey": "nodes.N1",
+      "objectType": "parcel",
+      "surfaceSummaryKey": "clues.C1.surfaceSummary",
+      "surfaceDocumentKey": "clues.C1.shiftSlip",
+      "secondaryDocumentKey": "clues.C1.labelSurface",
+      "reframeSummaryKey": "clues.C1.reframeSummary",
+      "reframeNoteKey": "clues.C1.labelReframe",
+      "unlocksCardIds": [
+        "card_time_2019",
+        "card_code_0419",
+        "card_id_supervisor"
+      ],
+      "reframeUnlocksCardIds": [
+        "card_place_sender_return",
+        "card_id_karim"
+      ],
+      "informsDeductions": ["D1", "D2", "D3"],
+      "inspectionHotspots": [
+        {
+          "id": "c1_twine",
+          "labelKey": "clues.C1.hotspots.twineLabel",
+          "detailKey": "clues.C1.hotspots.twineDetail"
+        },
+        {
+          "id": "c1_address",
+          "labelKey": "clues.C1.hotspots.addressLabel",
+          "detailKey": "clues.C1.hotspots.addressDetail"
+        },
+        {
+          "id": "c1_wet_tape",
+          "labelKey": "clues.C1.hotspots.tapeLabel",
+          "detailKey": "clues.C1.hotspots.tapeDetail",
+          "triggersAction": "peel_parcel_tape"
+        },
+        {
+          "id": "c1_return_stamp",
+          "labelKey": "clues.C1.hotspots.stampLabel",
+          "detailKey": "clues.C1.hotspots.stampDetail",
+          "requiresTapePeeled": true
+        }
+      ],
+      "codePaths": ["dates_c1_c3_c4"]
+    },
+    {
+      "id": "C2",
+      "node": "N2",
+      "zone": "exterior",
+      "category": "time",
+      "titleKey": "clues.C2.title",
+      "locationKey": "nodes.N2",
+      "objectType": "paper",
+      "surfaceSummaryKey": "clues.C2.surfaceSummary",
+      "surfaceDocumentKey": "clues.C2.glassNote",
+      "secondaryDocumentKey": "clues.C2.tableReceipt",
+      "reframeSummaryKey": "clues.C2.reframeSummary",
+      "reframeNoteKey": "clues.C2.reframeNote",
+      "unlocksCardIds": [
+        "card_id_mahmoud",
+        "card_id_saber",
+        "card_id_cafe_owner",
+        "card_time_two_days",
+        "card_time_9pm",
+        "card_code_0947"
+      ],
+      "informsDeductions": ["D1", "D2"]
+    },
+    {
+      "id": "C3",
+      "node": "N3",
+      "zone": "hallway",
+      "category": "identity",
+      "titleKey": "clues.C3.title",
+      "locationKey": "nodes.N3",
+      "objectType": "paper",
+      "surfaceSummaryKey": "clues.C3.surfaceSummary",
+      "surfaceDocumentKey": "clues.C3.saberNote",
+      "secondaryDocumentKey": "clues.C3.postalNotice",
+      "reframeSummaryKey": "clues.C3.reframeSummary",
+      "reframeNoteKey": "clues.C3.reframeNote",
+      "unlocksCardIds": [
+        "card_id_mahmoud",
+        "card_id_saber",
+        "card_time_clearing_today",
+        "card_time_nov14",
+        "card_place_sender_return"
+      ],
+      "informsDeductions": ["D1", "D2", "D3"],
+      "codePaths": ["dates_c1_c3_c4"]
+    },
+    {
+      "id": "C4",
+      "node": "N4",
+      "zone": "apartment",
+      "category": "time",
+      "titleKey": "clues.C4.title",
+      "locationKey": "nodes.N4",
+      "objectType": "document",
+      "surfaceSummaryKey": "clues.C4.surfaceSummary",
+      "surfaceDocumentKey": "clues.C4.notebook",
+      "reframeSummaryKey": "clues.C4.reframeSummary",
+      "reframeNoteKey": "clues.C4.reframeNote",
+      "unlocksCardIds": [
+        "card_time_clearing_today",
+        "card_time_nov14",
+        "card_code_1411"
+      ],
+      "informsDeductions": ["D1", "D2", "D3"],
+      "codePaths": ["dates_c1_c3_c4", "tape_1033"]
+    },
+    {
+      "id": "C5",
+      "node": "N4",
+      "zone": "apartment",
+      "category": "code",
+      "titleKey": "clues.C5.title",
+      "locationKey": "nodes.N4",
+      "objectType": "radio",
+      "surfaceSummaryKey": "clues.C5.surfaceSummary",
+      "surfaceDocumentKey": "clues.C5.radio947",
+      "secondaryDocumentKey": "clues.C5.radio1033",
+      "reframeSummaryKey": "clues.C5.reframeSummary",
+      "reframeNoteKey": "clues.C5.reframeNote",
+      "unlocksCardIds": [
+        "card_time_1135",
+        "card_code_0947",
+        "card_code_1033",
+        "card_code_1411",
+        "card_time_nov14"
+      ],
+      "informsDeductions": ["D2"],
+      "codePaths": ["dtmf_947", "tape_1033"]
+    },
+    {
+      "id": "C6",
+      "node": "N5",
+      "zone": "study",
+      "category": "code",
+      "titleKey": "clues.C6.title",
+      "locationKey": "nodes.N5",
+      "objectType": "keypad",
+      "surfaceSummaryKey": "clues.C6.surfaceSummary",
+      "surfaceDocumentKey": "clues.C6.doorSurface",
+      "secondaryDocumentKey": "clues.C6.karimBoxNote",
+      "reframeSummaryKey": "clues.C6.reframeSummary",
+      "reframeNoteKey": "clues.C6.reframeNote",
+      "unlocksCardIds": [
+        "card_code_1411",
+        "card_id_karim",
+        "card_id_father"
+      ],
+      "informsDeductions": ["D2", "D3"]
+    },
+    {
+      "id": "C7",
+      "node": "N5",
+      "zone": "study",
+      "category": "identity",
+      "titleKey": "clues.C7.title",
+      "locationKey": "nodes.N5",
+      "objectType": "document",
+      "surfaceSummaryKey": "clues.C7.surfaceSummary",
+      "surfaceDocumentKey": "clues.C7.evictionNotice",
+      "secondaryDocumentKey": "clues.C7.watchReceipt",
+      "reframeSummaryKey": "clues.C7.reframeSummary",
+      "reframeNoteKey": "clues.C7.finalLetter",
+      "unlocksCardIds": [
+        "card_id_father",
+        "card_id_karim",
+        "card_place_sender_return"
+      ],
+      "informsDeductions": ["D3"]
+    }
+  ],
+  "extras": [
+    {
+      "id": "tea_cup",
+      "node": "N4",
+      "zone": "apartment",
+      "titleKey": "extras.tea_cup.title",
+      "bodyKey": "extras.tea_cup.body",
+      "relatedClueId": "C4"
+    },
+    {
+      "id": "moving_boxes",
+      "node": "N4",
+      "zone": "apartment",
+      "titleKey": "extras.moving_boxes.title",
+      "bodyKey": "extras.moving_boxes.body",
+      "relatedClueId": "C4",
+      "unlocksCardIds": ["card_time_clearing_today"]
+    },
+    {
+      "id": "eviction_notice",
+      "node": "N5",
+      "zone": "study",
+      "titleKey": "extras.eviction_notice.title",
+      "bodyKey": "clues.C7.evictionNotice",
+      "relatedClueId": "C7",
+      "unlocksCardIds": ["card_id_father"]
+    },
+    {
+      "id": "karim_box",
+      "node": "N5",
+      "zone": "study",
+      "titleKey": "extras.karim_box.title",
+      "bodyKey": "clues.C6.karimBoxNote",
+      "relatedClueId": "C6",
+      "unlocksCardIds": ["card_id_karim", "card_id_father"]
+    }
+  ],
+  "codePaths": [
+    {
+      "id": "dates_c1_c3_c4",
+      "code": "1411",
+      "requiredClues": ["C1", "C3", "C4"],
+      "titleKey": "codePaths.dates.title",
+      "explanationKey": "codePaths.dates.explanation"
+    },
+    {
+      "id": "dtmf_947",
+      "code": "1411",
+      "requiredClues": ["C5"],
+      "requiredStations": ["94.7"],
+      "titleKey": "codePaths.dtmf.title",
+      "explanationKey": "codePaths.dtmf.explanation"
+    },
+    {
+      "id": "tape_1033",
+      "code": "1411",
+      "requiredClues": ["C4", "C5"],
+      "requiredStations": ["103.3"],
+      "titleKey": "codePaths.tape.title",
+      "explanationKey": "codePaths.tape.explanation"
+    }
+  ]
+}

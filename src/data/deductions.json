@@ -1,0 +1,291 @@
+{
+  "categories": {
+    "time": {
+      "color": "#e89b48",
+      "labelKey": "categories.time"
+    },
+    "place": {
+      "color": "#58a6c8",
+      "labelKey": "categories.place"
+    },
+    "code": {
+      "color": "#3b82f6",
+      "labelKey": "categories.code"
+    },
+    "identity": {
+      "color": "#a78bfa",
+      "labelKey": "categories.identity"
+    }
+  },
+  "cards": [
+    {
+      "id": "card_id_unknown_customer",
+      "category": "identity",
+      "labelKey": "cards.card_id_unknown_customer.label",
+      "detailKey": "cards.card_id_unknown_customer.detail",
+      "starter": true
+    },
+    {
+      "id": "card_id_supervisor",
+      "category": "identity",
+      "labelKey": "cards.card_id_supervisor.label",
+      "detailKey": "cards.card_id_supervisor.detail"
+    },
+    {
+      "id": "card_id_mahmoud",
+      "category": "identity",
+      "labelKey": "cards.card_id_mahmoud.label",
+      "detailKey": "cards.card_id_mahmoud.detail"
+    },
+    {
+      "id": "card_id_saber",
+      "category": "identity",
+      "labelKey": "cards.card_id_saber.label",
+      "detailKey": "cards.card_id_saber.detail"
+    },
+    {
+      "id": "card_id_cafe_owner",
+      "category": "identity",
+      "labelKey": "cards.card_id_cafe_owner.label",
+      "detailKey": "cards.card_id_cafe_owner.detail"
+    },
+    {
+      "id": "card_id_karim",
+      "category": "identity",
+      "labelKey": "cards.card_id_karim.label",
+      "detailKey": "cards.card_id_karim.detail"
+    },
+    {
+      "id": "card_id_father",
+      "category": "identity",
+      "labelKey": "cards.card_id_father.label",
+      "detailKey": "cards.card_id_father.detail"
+    },
+    {
+      "id": "card_time_stepped_out",
+      "category": "time",
+      "labelKey": "cards.card_time_stepped_out.label",
+      "detailKey": "cards.card_time_stepped_out.detail",
+      "starter": true
+    },
+    {
+      "id": "card_time_2019",
+      "category": "time",
+      "labelKey": "cards.card_time_2019.label",
+      "detailKey": "cards.card_time_2019.detail"
+    },
+    {
+      "id": "card_time_two_days",
+      "category": "time",
+      "labelKey": "cards.card_time_two_days.label",
+      "detailKey": "cards.card_time_two_days.detail"
+    },
+    {
+      "id": "card_time_9pm",
+      "category": "time",
+      "labelKey": "cards.card_time_9pm.label",
+      "detailKey": "cards.card_time_9pm.detail"
+    },
+    {
+      "id": "card_time_clearing_today",
+      "category": "time",
+      "labelKey": "cards.card_time_clearing_today.label",
+      "detailKey": "cards.card_time_clearing_today.detail"
+    },
+    {
+      "id": "card_time_nov14",
+      "category": "time",
+      "labelKey": "cards.card_time_nov14.label",
+      "detailKey": "cards.card_time_nov14.detail"
+    },
+    {
+      "id": "card_time_1135",
+      "category": "time",
+      "labelKey": "cards.card_time_1135.label",
+      "detailKey": "cards.card_time_1135.detail"
+    },
+    {
+      "id": "card_place_recipient",
+      "category": "place",
+      "labelKey": "cards.card_place_recipient.label",
+      "detailKey": "cards.card_place_recipient.detail",
+      "starter": true
+    },
+    {
+      "id": "card_place_warehouse",
+      "category": "place",
+      "labelKey": "cards.card_place_warehouse.label",
+      "detailKey": "cards.card_place_warehouse.detail",
+      "starter": true
+    },
+    {
+      "id": "card_place_sender_return",
+      "category": "place",
+      "labelKey": "cards.card_place_sender_return.label",
+      "detailKey": "cards.card_place_sender_return.detail"
+    },
+    {
+      "id": "card_code_0419",
+      "category": "code",
+      "labelKey": "cards.card_code_0419.label",
+      "detailKey": "cards.card_code_0419.detail"
+    },
+    {
+      "id": "card_code_0947",
+      "category": "code",
+      "labelKey": "cards.card_code_0947.label",
+      "detailKey": "cards.card_code_0947.detail"
+    },
+    {
+      "id": "card_code_1033",
+      "category": "code",
+      "labelKey": "cards.card_code_1033.label",
+      "detailKey": "cards.card_code_1033.detail"
+    },
+    {
+      "id": "card_code_1411",
+      "category": "code",
+      "labelKey": "cards.card_code_1411.label",
+      "detailKey": "cards.card_code_1411.detail"
+    }
+  ],
+  "deductions": [
+    {
+      "id": "D1",
+      "order": 1,
+      "actTarget": "ACT_2",
+      "questionKey": "deductions.D1.question",
+      "contextKey": "deductions.D1.context",
+      "slots": [
+        {
+          "id": "d1_owner",
+          "labelKey": "deductions.D1.slots.owner",
+          "acceptedCategory": "identity",
+          "correctCardId": "card_id_mahmoud"
+        },
+        {
+          "id": "d1_who_left",
+          "labelKey": "deductions.D1.slots.whoLeft",
+          "acceptedCategory": "identity",
+          "correctCardId": "card_id_saber"
+        },
+        {
+          "id": "d1_why_boxes",
+          "labelKey": "deductions.D1.slots.whyBoxes",
+          "acceptedCategory": "time",
+          "correctCardId": "card_time_clearing_today"
+        }
+      ],
+      "solvedNoteKey": "deductions.D1.solvedNote",
+      "defaultMismatchKey": "deductions.D1.hints.default",
+      "mismatchRules": [
+        {
+          "slotId": "d1_who_left",
+          "cardId": "card_id_mahmoud",
+          "feedbackKey": "deductions.D1.hints.mahmoudSteppedOut"
+        },
+        {
+          "slotId": "d1_why_boxes",
+          "cardId": "card_time_two_days",
+          "feedbackKey": "deductions.D1.hints.cafeNoteOld"
+        },
+        {
+          "slotId": "d1_why_boxes",
+          "cardId": "card_time_stepped_out",
+          "feedbackKey": "deductions.D1.hints.checkSaberNote"
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "order": 2,
+      "actTarget": "ACT_3",
+      "questionKey": "deductions.D2.question",
+      "contextKey": "deductions.D2.context",
+      "slots": [
+        {
+          "id": "d2_basis",
+          "labelKey": "deductions.D2.slots.basis",
+          "acceptedCategory": "time",
+          "correctCardId": "card_time_nov14"
+        },
+        {
+          "id": "d2_code",
+          "labelKey": "deductions.D2.slots.code",
+          "acceptedCategory": "code",
+          "correctCardId": "card_code_1411"
+        }
+      ],
+      "solvedNoteKey": "deductions.D2.solvedNote",
+      "defaultMismatchKey": "deductions.D2.hints.default",
+      "mismatchRules": [
+        {
+          "slotId": "d2_code",
+          "cardId": "card_code_0947",
+          "feedbackKey": "deductions.D2.hints.freqNotCode"
+        },
+        {
+          "slotId": "d2_code",
+          "cardId": "card_code_1033",
+          "feedbackKey": "deductions.D2.hints.freqNotCode"
+        },
+        {
+          "slotId": "d2_code",
+          "cardId": "card_code_0419",
+          "feedbackKey": "deductions.D2.hints.trackingNotCode"
+        },
+        {
+          "slotId": "d2_basis",
+          "cardId": "card_time_1135",
+          "feedbackKey": "deductions.D2.hints.weatherNotKeyDate"
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "order": 3,
+      "actTarget": "TWIST",
+      "questionKey": "deductions.D3.question",
+      "contextKey": "deductions.D3.context",
+      "slots": [
+        {
+          "id": "d3_label_role",
+          "labelKey": "deductions.D3.slots.labelRole",
+          "acceptedCategory": "place",
+          "correctCardId": "card_place_sender_return"
+        },
+        {
+          "id": "d3_recipient",
+          "labelKey": "deductions.D3.slots.recipient",
+          "acceptedCategory": "identity",
+          "correctCardId": "card_id_karim"
+        },
+        {
+          "id": "d3_relation",
+          "labelKey": "deductions.D3.slots.relation",
+          "acceptedCategory": "identity",
+          "correctCardId": "card_id_father"
+        }
+      ],
+      "solvedNoteKey": "deductions.D3.solvedNote",
+      "defaultMismatchKey": "deductions.D3.hints.default",
+      "mismatchRules": [
+        {
+          "slotId": "d3_label_role",
+          "cardId": "card_place_recipient",
+          "feedbackKey": "deductions.D3.hints.peelParcelTape"
+        },
+        {
+          "slotId": "d3_recipient",
+          "cardId": "card_id_mahmoud",
+          "feedbackKey": "deductions.D3.hints.checkReturnStamp"
+        },
+        {
+          "slotId": "d3_relation",
+          "cardId": "card_id_unknown_customer",
+          "feedbackKey": "deductions.D3.hints.checkInnerRoom"
+        }
+      ]
+    }
+  ]
+}
