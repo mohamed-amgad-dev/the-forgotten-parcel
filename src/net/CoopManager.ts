@@ -18,7 +18,7 @@ import type {
   PlayerZone,
   SerializableWorldState,
 } from '../types/game';
-import { MqttRelayTransport } from './MqttRelayTransport';
+import { HttpRelayTransport } from './HttpRelayTransport';
 import { VoiceChatManager } from './VoiceChatManager';
 
 export interface CoopPosePayload {
@@ -218,7 +218,7 @@ class CoopManager implements CoopManagerAPI {
   private peer: Peer | null = null;
   private peerOpen = false;
   private bridge: BroadcastChannel | null = null;
-  private relay: MqttRelayTransport | null = null;
+  private relay: HttpRelayTransport | null = null;
 
   /** Host-side maps */
   private peerConnByPlayerId = new Map<string, DataConnection>();
@@ -342,7 +342,7 @@ class CoopManager implements CoopManagerAPI {
 
       const timer = setTimeout(finish, HOST_READY_TIMEOUT_MS);
 
-      this.openRelay(cleanCode, nonce, () => {
+      this.openRelay(cleanCode, nonce, 'create', undefined, () => {
         if (this.sessionNonce !== nonce) return;
         useGameStore.getState().setSessionMetaPartial({
           transportMode: this.computeTransportMode(),
@@ -463,7 +463,7 @@ class CoopManager implements CoopManagerAPI {
     // Immediately attempt same-origin local bridge handshake
     this.sendOverBridge(helloPacket);
 
-    // Simultaneously connect via Cloud MQTT-WSS relay (NAT/CGNAT/mobile-proof)
+    // Simultaneously connect via Vercel HTTPS relay (port 443 — 100% CGNAT/mobile-proof)
     const sendRelayHello = () => {
       if (
         this.sessionNonce !== nonce ||
@@ -471,6 +471,7 @@ class CoopManager implements CoopManagerAPI {
       ) {
         return;
       }
+      if (!this.relay?.isConnected()) return;
       this.sendOverRelay(
         {
           type: 'hello',
@@ -479,13 +480,10 @@ class CoopManager implements CoopManagerAPI {
           ),
         },
         '__host__',
-        true,
       );
     };
 
-    this.openRelay(cleanCode, nonce, () => {
-      sendRelayHello();
-    });
+    this.openRelay(cleanCode, nonce, 'join', helloPacket);
 
     this.joinHelloTimer = setInterval(() => {
       sendRelayHello();
@@ -1021,11 +1019,10 @@ class CoopManager implements CoopManagerAPI {
   private sendOverRelay(
     packet: CoopPacket,
     toId?: string,
-    allBrokers = false,
+    _allBrokers = false,
   ): void {
     if (!this.relay || !this.relay.isConnected()) return;
-    const fromId = useGameStore.getState().sessionMeta.localPlayerId;
-    this.relay.publish(fromId, packet, toId, allBrokers);
+    this.relay.send(packet, toId);
   }
 
   private hasRelayOnlyPlayers(): boolean {
@@ -1069,21 +1066,16 @@ class CoopManager implements CoopManagerAPI {
   private openRelay(
     cleanCode: string,
     nonce: number,
-    onReady: () => void,
+    mode: 'create' | 'join',
+    initialHello?: CoopPacket,
+    onReady?: () => void,
   ): void {
-    if (typeof WebSocket === 'undefined') {
+    if (typeof fetch === 'undefined') {
       this.relay = null;
       return;
     }
 
-    const transport = new MqttRelayTransport(cleanCode, this.tabPlayerId, {
-      onReady: () => {
-        if (this.sessionNonce !== nonce || this.relay !== transport) return;
-        useGameStore.getState().setSessionMetaPartial({
-          transportMode: this.computeTransportMode(),
-        });
-        onReady();
-      },
+    const transport = new HttpRelayTransport(cleanCode, this.tabPlayerId, {
       onStatusChange: () => {
         if (this.sessionNonce !== nonce || this.relay !== transport) return;
         useGameStore.getState().setSessionMetaPartial({
@@ -1106,9 +1098,46 @@ class CoopManager implements CoopManagerAPI {
         }
         this.handleIncomingPacket(env.packet, 'cloud_relay', env.fromId);
       },
+      onFatalError: (reason) => {
+        if (this.sessionNonce !== nonce || this.relay !== transport) return;
+        if (reason === 'room_full') {
+          this.teardownTransports();
+          useGameStore.getState().setSessionMetaPartial({
+            mode: 'solo',
+            roomCode: null,
+            isHost: true,
+            connectionStatus: 'error',
+            transportMode: 'none',
+            errorMessage: t('coop.status.roomFull'),
+          });
+          this.resolvePendingJoin();
+        }
+      },
     });
 
     this.relay = transport;
+
+    if (mode === 'create') {
+      void transport.create().then((res) => {
+        if (this.sessionNonce !== nonce || this.relay !== transport) return;
+        if (res.ok) {
+          useGameStore.getState().setSessionMetaPartial({
+            transportMode: this.computeTransportMode(),
+          });
+          onReady?.();
+        }
+      });
+    } else {
+      void transport.join(initialHello).then((res) => {
+        if (this.sessionNonce !== nonce || this.relay !== transport) return;
+        if (res.ok) {
+          useGameStore.getState().setSessionMetaPartial({
+            transportMode: this.computeTransportMode(),
+          });
+          onReady?.();
+        }
+      });
+    }
   }
 
   private startCoopHeartbeat(nonce: number): void {
@@ -1824,13 +1853,23 @@ class CoopManager implements CoopManagerAPI {
     if (meta.mode !== 'coop') return;
 
     if (meta.isHost) {
-      this.broadcastFromHost({ type: 'host_closed', reason: 'host_left' });
+      const leavePacket: CoopPacket = {
+        type: 'host_closed',
+        reason: 'host_left',
+      };
+      this.broadcastFromHost(leavePacket, undefined, { skipRelay: true });
+      this.relay?.leave(leavePacket);
     } else {
-      this.sendToHost({
+      const leavePacket: CoopPacket = {
         type: 'player_left',
         playerId: meta.localPlayerId,
         reason: 'left',
-      });
+      };
+      this.sendOverBridge(leavePacket, this.hostPlayerId ?? undefined);
+      if (this.hostConn && this.hostConn.open) {
+        this.safePeerSend(this.hostConn, leavePacket);
+      }
+      this.relay?.leave(leavePacket);
     }
   }
 
