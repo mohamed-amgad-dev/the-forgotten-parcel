@@ -59,8 +59,10 @@ const ROOM_CODE_LENGTH = 5;
 const PEER_PREFIX = 'fp-v1-';
 const BRIDGE_PREFIX = 'fp-room-';
 
-const HOST_READY_TIMEOUT_MS = 2500;
-const JOIN_TIMEOUT_MS = 8000;
+const HOST_READY_TIMEOUT_MS = 9000;
+const JOIN_TIMEOUT_MS = 18000;
+const JOIN_RETRY_DELAY_MS = 2500;
+const MAX_JOIN_RETRIES = 3;
 const POSE_INTERVAL_MS = 66; // ~15 Hz
 const POSE_HEARTBEAT_MS = 1500;
 const CHAT_COOLDOWN_MS = 800;
@@ -70,10 +72,29 @@ const SEEN_ID_LIMIT = 256;
 const MAX_CHAT_LENGTH = 140;
 
 const PEER_CONFIG = {
+  pingInterval: 5000,
   config: {
+    iceCandidatePoolSize: 4,
     iceServers: [
       { urls: 'stun:stun.l.google.com:19302' },
       { urls: 'stun:stun1.l.google.com:19302' },
+      { urls: 'stun:stun2.l.google.com:19302' },
+      { urls: 'stun:stun.cloudflare.com:3478' },
+      {
+        urls: 'turn:openrelay.metered.ca:80',
+        username: 'openrelayproject',
+        credential: 'openrelayproject',
+      },
+      {
+        urls: 'turn:openrelay.metered.ca:443',
+        username: 'openrelayproject',
+        credential: 'openrelayproject',
+      },
+      {
+        urls: 'turn:openrelay.metered.ca:443?transport=tcp',
+        username: 'openrelayproject',
+        credential: 'openrelayproject',
+      },
     ],
   },
 };
@@ -365,6 +386,20 @@ class CoopManager implements CoopManagerAPI {
           useGameStore.getState().setSessionMetaPartial({
             transportMode: this.computeTransportMode(),
           });
+          setTimeout(() => {
+            if (
+              this.sessionNonce === nonce &&
+              this.peer === peer &&
+              !peer.destroyed &&
+              peer.disconnected
+            ) {
+              try {
+                peer.reconnect();
+              } catch {
+                // Ignore reconnect errors during teardown
+              }
+            }
+          }, 1200);
         });
       } catch {
         this.peerOpen = false;
@@ -426,15 +461,59 @@ class CoopManager implements CoopManagerAPI {
     try {
       const peer = new Peer(PEER_CONFIG);
       this.peer = peer;
+      let retryCount = 0;
+      let retryTimer: ReturnType<typeof setTimeout> | null = null;
 
-      peer.on('open', () => {
-        if (this.sessionNonce !== nonce || this.peer !== peer) return;
-        this.peerOpen = true;
+      const scheduleRetry = () => {
+        if (
+          this.sessionNonce !== nonce ||
+          this.peer !== peer ||
+          peer.destroyed ||
+          useGameStore.getState().sessionMeta.connectionStatus === 'connected'
+        ) {
+          return;
+        }
+        if (retryCount >= MAX_JOIN_RETRIES || retryTimer !== null) return;
+        retryCount += 1;
+        retryTimer = setTimeout(() => {
+          retryTimer = null;
+          if (
+            this.sessionNonce !== nonce ||
+            this.peer !== peer ||
+            peer.destroyed ||
+            useGameStore.getState().sessionMeta.connectionStatus === 'connected'
+          ) {
+            return;
+          }
+          if (peer.disconnected) {
+            try {
+              peer.reconnect();
+            } catch {
+              // Ignore
+            }
+          }
+          attemptConnect();
+        }, JOIN_RETRY_DELAY_MS);
+      };
+
+      const attemptConnect = () => {
+        if (
+          this.sessionNonce !== nonce ||
+          this.peer !== peer ||
+          peer.destroyed ||
+          useGameStore.getState().sessionMeta.connectionStatus === 'connected'
+        ) {
+          return;
+        }
         const conn = peer.connect(hostPeerId, { reliable: true });
         this.hostConn = conn;
 
         conn.on('open', () => {
           if (this.sessionNonce !== nonce || this.hostConn !== conn) return;
+          if (retryTimer !== null) {
+            clearTimeout(retryTimer);
+            retryTimer = null;
+          }
           useGameStore.getState().setSessionMetaPartial({
             transportMode: this.computeTransportMode(),
           });
@@ -462,6 +541,7 @@ class CoopManager implements CoopManagerAPI {
           useGameStore.getState().setSessionMetaPartial({
             transportMode: this.computeTransportMode(),
           });
+          scheduleRetry();
         });
 
         conn.on('error', () => {
@@ -470,7 +550,14 @@ class CoopManager implements CoopManagerAPI {
           useGameStore.getState().setSessionMetaPartial({
             transportMode: this.computeTransportMode(),
           });
+          scheduleRetry();
         });
+      };
+
+      peer.on('open', () => {
+        if (this.sessionNonce !== nonce || this.peer !== peer) return;
+        this.peerOpen = true;
+        attemptConnect();
       });
 
       peer.on('call', (call) => {
@@ -478,8 +565,13 @@ class CoopManager implements CoopManagerAPI {
         this.voiceManager.handleIncomingCall(call);
       });
 
-      peer.on('error', () => {
+      peer.on('error', (err) => {
         if (this.sessionNonce !== nonce || this.peer !== peer) return;
+        const errType = (err as { type?: string })?.type;
+        if (errType === 'peer-unavailable' || errType === 'network') {
+          scheduleRetry();
+          return;
+        }
         this.peerOpen = false;
         useGameStore.getState().setSessionMetaPartial({
           transportMode: this.computeTransportMode(),
