@@ -5,21 +5,22 @@ declare const process: { env: Record<string, string | undefined> };
 /**
  * Stateless, per-region HTTPS Co-op Relay for "The Forgotten Parcel".
  *
- * Uses per-player outbox keys (`p:<room>:<playerId>`) + a lightweight room roster
- * key (`m:<room>`) stored in Vercel Runtime Cache (`fra1`), eliminating write races
- * between concurrent players while running over standard HTTPS port 443.
+ * Uses per-player outbox keys (`p:<room>:<playerId>`) + a room roster key (`m:<room>`)
+ * backed by Vercel Runtime Cache (`fra1`) with an in-instance write-through merge layer
+ * for instant read-after-write consistency on Fluid Compute.
  */
 
 const ROOM_CODE_RE = /^[A-Z0-9]{4,8}$/;
 const PLAYER_ID_RE = /^[a-zA-Z0-9_-]{3,40}$/;
 
-const ROOM_TTL_SECONDS = 7200; // 2 hours
-const OUTBOX_TTL_SECONDS = 900; // 15 minutes
-const MEMBER_STALE_MS = 45000; // 45 seconds
+const ROOM_TTL_SECONDS = 7200;
+const OUTBOX_TTL_SECONDS = 900;
+const MEMBER_STALE_MS = 45000;
 const MAX_ROOM_PLAYERS = 4;
 const MAX_OUTGOING_BATCH = 16;
 const MAX_OUTBOX_MESSAGES = 48;
-const MAX_BODY_BYTES = 96 * 1024; // 96 KB
+const MAX_BODY_BYTES = 96 * 1024;
+const HOT_CACHE_MAX_ENTRIES = 512;
 
 interface StoredMessage {
   seq: number;
@@ -40,6 +41,7 @@ interface RoomMeta {
   room: string;
   hostId: string;
   createdAt: number;
+  updatedAt: number;
   closed?: boolean;
   memberIds: string[];
 }
@@ -59,45 +61,107 @@ interface CoopRequestBody {
   poseTimestamps?: Record<string, number>;
 }
 
-interface KvStore {
-  get<T>(key: string): Promise<T | null>;
-  set(key: string, value: unknown, ttlSeconds: number): Promise<void>;
+const hotCache = new Map<string, { value: unknown; expiresAt: number }>();
+
+function getHot<T>(key: string): T | null {
+  const entry = hotCache.get(key);
+  if (!entry) return null;
+  if (Date.now() > entry.expiresAt) {
+    hotCache.delete(key);
+    return null;
+  }
+  return entry.value as T;
 }
 
-// Local dev fallback when not running on Vercel Runtime Cache
-const memoryFallback = new Map<string, { value: unknown; expiresAt: number }>();
-
-function getStore(): KvStore {
-  if (process.env.VERCEL === '1') {
-    const cache = getCache({ namespace: 'fp-coop-v1' });
-    return {
-      async get<T>(key: string): Promise<T | null> {
-        const val = await cache.get(key);
-        return (val as T | null | undefined) ?? null;
-      },
-      async set(key: string, value: unknown, ttlSeconds: number): Promise<void> {
-        await cache.set(key, value, { ttl: ttlSeconds });
-      },
-    };
+function setHot(key: string, value: unknown, ttlSeconds: number): void {
+  if (hotCache.size >= HOT_CACHE_MAX_ENTRIES) {
+    const oldest = hotCache.keys().next().value;
+    if (oldest !== undefined) hotCache.delete(oldest);
   }
+  hotCache.set(key, { value, expiresAt: Date.now() + ttlSeconds * 1000 });
+}
 
+function getRemoteCache() {
+  return process.env.VERCEL === '1'
+    ? getCache({ namespace: 'fp-coop-v1' })
+    : null;
+}
+
+function mergeRoomMeta(a: RoomMeta | null, b: RoomMeta | null): RoomMeta | null {
+  if (!a) return b;
+  if (!b) return a;
+  const newer = (a.updatedAt ?? a.createdAt) >= (b.updatedAt ?? b.createdAt) ? a : b;
+  const older = newer === a ? b : a;
+  // If same room session, union members unless explicitly closed; if newer room recreated, prefer newer
+  if (Math.abs(newer.createdAt - older.createdAt) > 5000) {
+    return newer;
+  }
   return {
-    async get<T>(key: string): Promise<T | null> {
-      const entry = memoryFallback.get(key);
-      if (!entry) return null;
-      if (Date.now() > entry.expiresAt) {
-        memoryFallback.delete(key);
-        return null;
-      }
-      return entry.value as T;
-    },
-    async set(key: string, value: unknown, ttlSeconds: number): Promise<void> {
-      memoryFallback.set(key, {
-        value,
-        expiresAt: Date.now() + ttlSeconds * 1000,
-      });
-    },
+    ...newer,
+    closed: Boolean(newer.closed || older.closed),
+    memberIds: Array.from(new Set([...older.memberIds, ...newer.memberIds])),
   };
+}
+
+function mergeOutbox(
+  a: PlayerOutbox | null,
+  b: PlayerOutbox | null,
+): PlayerOutbox | null {
+  if (!a) return b;
+  if (!b) return a;
+  if (a.lastSeq !== b.lastSeq) {
+    return a.lastSeq > b.lastSeq ? a : b;
+  }
+  return a.updatedAt >= b.updatedAt ? a : b;
+}
+
+async function readRoomMeta(room: string): Promise<RoomMeta | null> {
+  const key = metaKey(room);
+  const local = getHot<RoomMeta>(key);
+  const remote = getRemoteCache();
+  if (!remote) return local;
+  const cached = ((await remote.get(key)) as RoomMeta | null | undefined) ?? null;
+  const merged = mergeRoomMeta(local, cached);
+  if (merged) {
+    setHot(key, merged, ROOM_TTL_SECONDS);
+  }
+  return merged;
+}
+
+async function writeRoomMeta(meta: RoomMeta, ttlSeconds = ROOM_TTL_SECONDS): Promise<void> {
+  const key = metaKey(meta.room);
+  setHot(key, meta, ttlSeconds);
+  const remote = getRemoteCache();
+  if (remote) {
+    await remote.set(key, meta, { ttl: ttlSeconds });
+  }
+}
+
+async function readOutbox(room: string, playerId: string): Promise<PlayerOutbox | null> {
+  const key = outboxKey(room, playerId);
+  const local = getHot<PlayerOutbox>(key);
+  const remote = getRemoteCache();
+  if (!remote) return local;
+  const cached =
+    ((await remote.get(key)) as PlayerOutbox | null | undefined) ?? null;
+  const merged = mergeOutbox(local, cached);
+  if (merged) {
+    setHot(key, merged, OUTBOX_TTL_SECONDS);
+  }
+  return merged;
+}
+
+async function writeOutbox(
+  room: string,
+  playerId: string,
+  outbox: PlayerOutbox,
+): Promise<void> {
+  const key = outboxKey(room, playerId);
+  setHot(key, outbox, OUTBOX_TTL_SECONDS);
+  const remote = getRemoteCache();
+  if (remote) {
+    await remote.set(key, outbox, { ttl: OUTBOX_TTL_SECONDS });
+  }
 }
 
 const CORS_HEADERS: Record<string, string> = {
@@ -129,21 +193,25 @@ function isPlainPacket(val: unknown): val is Record<string, unknown> {
 }
 
 async function appendOutgoingToOutbox(
-  store: KvStore,
   room: string,
   playerId: string,
   pose: Record<string, unknown> | null | undefined,
   outgoing: OutgoingItem[] | undefined,
   now: number,
 ): Promise<PlayerOutbox> {
-  const existing = await store.get<PlayerOutbox>(outboxKey(room, playerId));
-  const outbox: PlayerOutbox = existing ?? {
-    playerId,
-    updatedAt: now,
-    lastSeq: 0,
-    pose: null,
-    messages: [],
-  };
+  const existing = await readOutbox(room, playerId);
+  const outbox: PlayerOutbox = existing
+    ? {
+        ...existing,
+        messages: [...existing.messages],
+      }
+    : {
+        playerId,
+        updatedAt: now,
+        lastSeq: 0,
+        pose: null,
+        messages: [],
+      };
 
   outbox.updatedAt = now;
   if (pose && isPlainPacket(pose)) {
@@ -171,12 +239,11 @@ async function appendOutgoingToOutbox(
     }
   }
 
-  await store.set(outboxKey(room, playerId), outbox, OUTBOX_TTL_SECONDS);
+  await writeOutbox(room, playerId, outbox);
   return outbox;
 }
 
 async function collectPeerEnvelopes(
-  store: KvStore,
   meta: RoomMeta,
   selfId: string,
   cursors: Record<string, number>,
@@ -201,7 +268,7 @@ async function collectPeerEnvelopes(
   }
 
   const outboxes = await Promise.all(
-    otherIds.map((id) => store.get<PlayerOutbox>(outboxKey(meta.room, id))),
+    otherIds.map((id) => readOutbox(meta.room, id)),
   );
 
   const now = Date.now();
@@ -211,7 +278,6 @@ async function collectPeerEnvelopes(
     const box = outboxes[i];
     if (!box) continue;
 
-    // 1. Collect unseen discrete messages addressed to everyone or to us
     const lastSeenSeq = typeof cursors[otherId] === 'number' ? cursors[otherId] : 0;
     let maxSeq = lastSeenSeq;
 
@@ -236,7 +302,6 @@ async function collectPeerEnvelopes(
       nextCursors[otherId] = maxSeq;
     }
 
-    // 2. Include latest pose if fresher than last seen timestamp
     if (box.pose && now - box.updatedAt < MEMBER_STALE_MS) {
       const poseTs =
         typeof box.pose.timestamp === 'number' ? box.pose.timestamp : box.updatedAt;
@@ -298,7 +363,6 @@ export async function POST(request: Request): Promise<Response> {
       return jsonResponse({ ok: false, reason: 'invalid_params' }, 400);
     }
 
-    const store = getStore();
     const now = Date.now();
     const cursors =
       body.cursors && typeof body.cursors === 'object' ? body.cursors : {};
@@ -312,12 +376,13 @@ export async function POST(request: Request): Promise<Response> {
         room,
         hostId: playerId,
         createdAt: now,
+        updatedAt: now,
         closed: false,
         memberIds: [playerId],
       };
       await Promise.all([
-        store.set(metaKey(room), meta, ROOM_TTL_SECONDS),
-        appendOutgoingToOutbox(store, room, playerId, body.pose, body.outgoing, now),
+        writeRoomMeta(meta),
+        appendOutgoingToOutbox(room, playerId, body.pose, body.outgoing, now),
       ]);
       return jsonResponse({
         ok: true,
@@ -330,7 +395,7 @@ export async function POST(request: Request): Promise<Response> {
       });
     }
 
-    const meta = await store.get<RoomMeta>(metaKey(room));
+    const meta = await readRoomMeta(room);
 
     if (action === 'join') {
       if (!meta || meta.closed) {
@@ -338,11 +403,10 @@ export async function POST(request: Request): Promise<Response> {
         return jsonResponse({ ok: false, reason: 'room_not_found' }, 404);
       }
 
-      // Prune stale inactive non-host slots before checking capacity
       let memberIds = Array.from(new Set(meta.memberIds));
       if (!memberIds.includes(playerId) && memberIds.length >= MAX_ROOM_PLAYERS) {
         const boxes = await Promise.all(
-          memberIds.map((id) => store.get<PlayerOutbox>(outboxKey(room, id))),
+          memberIds.map((id) => readOutbox(room, id)),
         );
         memberIds = memberIds.filter((id, idx) => {
           if (id === meta.hostId) return true;
@@ -359,14 +423,13 @@ export async function POST(request: Request): Promise<Response> {
         memberIds.push(playerId);
       }
 
-      const nextMeta: RoomMeta = { ...meta, memberIds };
+      const nextMeta: RoomMeta = { ...meta, updatedAt: now, memberIds };
       await Promise.all([
-        store.set(metaKey(room), nextMeta, ROOM_TTL_SECONDS),
-        appendOutgoingToOutbox(store, room, playerId, body.pose, body.outgoing, now),
+        writeRoomMeta(nextMeta),
+        appendOutgoingToOutbox(room, playerId, body.pose, body.outgoing, now),
       ]);
 
       const pulled = await collectPeerEnvelopes(
-        store,
         nextMeta,
         playerId,
         cursors,
@@ -393,30 +456,27 @@ export async function POST(request: Request): Promise<Response> {
         if (meta.memberIds.length < MAX_ROOM_PLAYERS + 2) {
           activeMeta = {
             ...meta,
+            updatedAt: now,
             memberIds: [...meta.memberIds, playerId],
           };
-          await store.set(metaKey(room), activeMeta, ROOM_TTL_SECONDS);
+          await writeRoomMeta(activeMeta);
         }
       }
 
-      await appendOutgoingToOutbox(
-        store,
-        room,
-        playerId,
-        body.pose,
-        body.outgoing,
-        now,
-      );
+      await appendOutgoingToOutbox(room, playerId, body.pose, body.outgoing, now);
 
       const pulled = await collectPeerEnvelopes(
-        store,
         activeMeta,
         playerId,
         cursors,
         poseTimestamps,
       );
 
-      if (activeMeta.closed && activeMeta.hostId !== playerId) {
+      if (
+        activeMeta.closed &&
+        activeMeta.hostId !== playerId &&
+        !pulled.envelopes.some((e) => e.packet.type === 'host_closed')
+      ) {
         pulled.envelopes.push({
           fromId: activeMeta.hostId,
           packet: { type: 'host_closed', reason: 'host_left' },
@@ -435,27 +495,12 @@ export async function POST(request: Request): Promise<Response> {
 
     if (action === 'leave') {
       if (meta) {
-        await appendOutgoingToOutbox(
-          store,
-          room,
-          playerId,
-          null,
-          body.outgoing,
-          now,
-        );
+        await appendOutgoingToOutbox(room, playerId, null, body.outgoing, now);
         if (meta.hostId === playerId) {
-          await store.set(
-            metaKey(room),
-            { ...meta, closed: true },
-            120,
-          );
+          await writeRoomMeta({ ...meta, updatedAt: now, closed: true }, 120);
         } else {
           const remaining = meta.memberIds.filter((id) => id !== playerId);
-          await store.set(
-            metaKey(room),
-            { ...meta, memberIds: remaining },
-            ROOM_TTL_SECONDS,
-          );
+          await writeRoomMeta({ ...meta, updatedAt: now, memberIds: remaining });
         }
       }
       return jsonResponse({ ok: true });

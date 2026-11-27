@@ -41,9 +41,9 @@ interface CoopApiResponse {
   nextPoseTimestamps?: Record<string, number>;
 }
 
-// Default production Vercel relay endpoint (used automatically when opened from GitHub Pages)
+// Default production Vercel relay endpoint (used automatically from GitHub Pages & local dev)
 const FALLBACK_VERCEL_API_URL =
-  'https://the-forgotten-parcel.vercel.app/api/coop';
+  'https://the-forgotten-parcel-relay.vercel.app/api/coop';
 
 export function resolveCoopApiUrl(): string {
   const envUrl = (
