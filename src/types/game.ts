@@ -70,7 +70,12 @@ export type CoopConnectionStatus =
   | 'reconnecting'
   | 'error';
 
-export type CoopTransportMode = 'none' | 'peerjs' | 'local_bridge' | 'hybrid';
+export type CoopTransportMode =
+  | 'none'
+  | 'peerjs'
+  | 'cloud_relay'
+  | 'local_bridge'
+  | 'hybrid';
 
 export type CoopSignalType =
   | 'come_here'

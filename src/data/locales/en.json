@@ -406,9 +406,10 @@
       "joining": "Joining room...",
       "connected": "Connected",
       "reconnecting": "Reconnecting...",
-      "localBridge": "Local Bridge (Same Browser)",
-      "peerjs": "Direct P2P",
-      "hybrid": "P2P + Local Bridge",
+      "localBridge": "Local Only (Same Browser)",
+      "peerjs": "Online (Direct P2P)",
+      "cloudRelay": "Online (Cloud Relay)",
+      "hybrid": "Online",
       "roomFull": "Room is full (max 4 players).",
       "hostLeft": "The host closed the room.",
       "error": "Could not connect to the room. Check the code and try again."

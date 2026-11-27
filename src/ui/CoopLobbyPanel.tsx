@@ -158,11 +158,15 @@ export function CoopLobbyPanel({
   const transportLabelKey =
     sessionMeta.transportMode === 'peerjs'
       ? 'coop.status.peerjs'
-      : sessionMeta.transportMode === 'hybrid'
-        ? 'coop.status.hybrid'
-        : sessionMeta.transportMode === 'local_bridge'
-          ? 'coop.status.localBridge'
-          : 'coop.status.connected';
+      : sessionMeta.transportMode === 'cloud_relay'
+        ? 'coop.status.cloudRelay'
+        : sessionMeta.transportMode === 'hybrid'
+          ? 'coop.status.hybrid'
+          : sessionMeta.transportMode === 'local_bridge'
+            ? 'coop.status.localBridge'
+            : 'coop.status.connected';
+
+  const isLocalOnlyTransport = sessionMeta.transportMode === 'local_bridge';
 
   const displayError = localError || sessionMeta.errorMessage;
   const hostAlreadyInSquare = act !== 'BOOT' && act !== 'TITLE';
@@ -214,9 +218,13 @@ export function CoopLobbyPanel({
               fontSize: '0.72rem',
               padding: '0.18rem 0.52rem',
               borderRadius: '999px',
-              background: 'rgba(94, 169, 123, 0.14)',
-              border: '1px solid rgba(94, 169, 123, 0.35)',
-              color: '#8ad4a4',
+              background: isLocalOnlyTransport
+                ? 'rgba(232, 155, 72, 0.16)'
+                : 'rgba(94, 169, 123, 0.14)',
+              border: isLocalOnlyTransport
+                ? '1px solid rgba(232, 155, 72, 0.42)'
+                : '1px solid rgba(94, 169, 123, 0.35)',
+              color: isLocalOnlyTransport ? 'var(--warm-apt)' : '#8ad4a4',
             }}
           >
             <Wifi size={11} />
